@@ -56,8 +56,8 @@ button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);pa
  .grid{grid-template-columns:repeat(2,1fr)}
  .bar button{max-width:none}
 }
-#home,#depo,#qc{display:none}
-body.v-home #home,body.v-depo #depo{display:block}
+#home,#qc{display:none}
+body.v-home #home{display:block}
 body.v-qc #qc{display:grid}
 a.btn{text-decoration:none}
 .hw,.dw{max-width:900px;margin:0 auto;padding:20px 16px 40px}
@@ -65,31 +65,12 @@ a.btn{text-decoration:none}
 .tile{display:flex;gap:16px;align-items:center;padding:20px;border:1px solid var(--bd);border-radius:14px;background:var(--card);margin-bottom:12px;text-decoration:none;color:inherit}
 .tile .ic{font-size:36px}
 .tile b{font-size:17px;display:block}
-.rc{display:flex;gap:14px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
-.shelf{min-width:96px;text-align:center;font-size:24px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:10px;padding:8px 6px;word-break:break-word}
-.shelf small{display:block;font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.06em}
-#dq{font-size:20px;padding:14px}
-select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
-details{margin-top:10px}summary{cursor:pointer;padding:6px 0}
-.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 </style>
 </head>
 <body>
 <div id="home"><div class="hw">
   <h1>Üretim Araçları</h1>
   <a class="tile" href="#kalite"><span class="ic">🔍</span><span><b>Kalite Kontrol – Ürün Kayıt</b><span class="mu">Ürün bilgisi, onaylar, kabul/hatalı örnek fotoğrafları</span></span></a>
-  <a class="tile" href="#depo"><span class="ic">📦</span><span><b>Depo – Parça Arama</b><span class="mu">Parça kodunu yaz, raf numarasını ve ürünü gör</span></span></a>
-</div></div>
-<div id="depo"><div class="dw">
-  <div class="top"><a class="btn" href="#ana">← Ana ekran</a><b>Depo – Parça Arama</b></div>
-  <div class="card"><input id="dq" placeholder="Parça kodunu yaz…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="dres" style="margin-top:12px"></div></div>
-  <div class="card"><h2>Veri kaynağı</h2>
-    <div id="dinfo" class="mu"></div>
-    <p class="mu">Rapor sayfası (uys.edelkrone.com) Google girişi istediği için uygulama onu kendisi çekemez. Raporu sistemden Excel/CSV olarak indirip buraya yükle, ya da tablodaki satırları kopyalayıp yapıştır. Yükleme bir kez yapılır, arama sonra bu cihazda çalışır.</p>
-    <label class="btn pri">Dosya seç (Excel / CSV)<input type="file" id="dfile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden></label>
-    <details><summary>Ya da tabloyu yapıştır</summary><textarea id="dpaste" placeholder="Tablodaki başlık satırı dahil kopyalayıp buraya yapıştır"></textarea><button id="dpb" class="pri" style="margin-top:8px">Yükle</button></details>
-    <div class="maps" id="dmap"></div>
-    <div id="dmsg" class="mu" style="margin-top:8px"></div></div>
 </div></div>
 <div class="app" id="qc">
 <aside>
@@ -192,78 +173,11 @@ $('#new').onclick=()=>{draft=norm({id:uid(),name:'',code:'',info:'',photo:'',sam
 </script>
 
 <script>
-(()=>{
-const $d=s=>document.querySelector('#depo '+s);
-let ddb=null,D=null;
-const tr=s=>String(s==null?'':s).toLocaleLowerCase('tr').trim();
-const dopen=()=>new Promise((res,rej)=>{const r=indexedDB.open('kk-depo',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const dget=()=>new Promise(res=>{const r=ddb.transaction('d').objectStore('d').get('data');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)});
-function dput(){if(!ddb)return;try{ddb.transaction('d','readwrite').objectStore('d').put({...D,id:'data'})}catch(e){$d('#dmsg').textContent='Kayıt hatası: depolama dolu olabilir.'}}
-function parseText(t){
-  t=t.replace(/^\uFEFF/,'');
-  const fl=t.split(/\r?\n/)[0]||'';
-  const dl=[['\t',(fl.match(/\t/g)||[]).length],[';',(fl.match(/;/g)||[]).length],[',',(fl.match(/,/g)||[]).length]].sort((a,b)=>b[1]-a[1])[0][0];
-  const out=[];let row=[],f='',q=false;
-  for(let i=0;i<t.length;i++){const c=t[i];
-    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-    else if(c==='"')q=true;
-    else if(c===dl){row.push(f);f=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}
-    else f+=c}
-  if(f!==''||row.length){row.push(f);out.push(row)}
-  return out.filter(r=>r.some(x=>String(x).trim()!==''));
-}
-const loadX=()=>window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('x'));document.head.appendChild(s)});
-async function readFile(f){
-  if(/\.(xlsx|xls)$/i.test(f.name)){await loadX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}
-  return parseText(await f.text());
-}
-function guess(h){
-  const find=(...ks)=>h.findIndex(x=>ks.some(k=>tr(x).includes(k)));
-  const m={code:find('parça kod','parca kod','part code','stok kod','kod','code'),shelf:find('raf','shelf','lokasyon','konum','location'),name:find('ürün adı','urun adi','ürün','urun','parça adı','tanım','açıklama','adı','name','description'),qty:find('miktar','adet','qty','quantity','stok')};
-  if(m.qty===m.code)m.qty=-1;
-  return m;
-}
-function setData(rows,fname){
-  rows=rows.filter(r=>r.some(x=>String(x==null?'':x).trim()!==''));
-  if(rows.length<2){$d('#dmsg').textContent='Dosyada yeterli satır bulunamadı.';return}
-  let hi=0,best=0;rows.slice(0,10).forEach((r,i)=>{const n=r.filter(x=>String(x).trim()!=='').length;if(n>best){best=n;hi=i}});
-  const headers=rows[hi].map((x,i)=>String(x).trim()||('Sütun '+(i+1)));
-  const body=rows.slice(hi+1).map(r=>headers.map((_,i)=>r[i]==null?'':String(r[i]).trim())).filter(r=>r.some(x=>x));
-  D={headers,rows:body,map:guess(headers),at:Date.now(),file:fname};
-  dput();$d('#dmsg').textContent='';dall();
-}
-function dres(){
-  const el=$d('#dres'),q=tr($d('#dq').value);
-  if(!D){el.innerHTML='<div class="mu">Önce aşağıdan depo verisini yükle.</div>';return}
-  const m=D.map;
-  if(m.code<0){el.innerHTML='<div class="mu">Aşağıdan “Parça kodu” sütununu seç.</div>';return}
-  if(!q){el.innerHTML=`<div class="mu">${D.rows.length} kayıt yüklü.</div>`;return}
-  const r=D.rows.filter(x=>tr(x[m.code]).includes(q));
-  r.sort((a,b)=>(tr(b[m.code])===q)-(tr(a[m.code])===q)||tr(a[m.code]).length-tr(b[m.code]).length);
-  if(!r.length){el.innerHTML='<div class="mu">Sonuç bulunamadı.</div>';return}
-  el.innerHTML=r.slice(0,30).map(x=>`<div class="rc"><div class="shelf"><small>RAF</small>${m.shelf>=0?(esc(x[m.shelf])||'—'):'?'}</div><div><b>${esc(x[m.code])}</b>${m.name>=0?`<div>${esc(x[m.name])}</div>`:''}${m.qty>=0?`<div class="mu">Stok: ${esc(x[m.qty])}</div>`:''}</div></div>`).join('')+(r.length>30?`<div class="mu">İlk 30 sonuç gösteriliyor (toplam ${r.length}).</div>`:'');
-}
-function dmap(){
-  const box=$d('#dmap');
-  if(!D){box.innerHTML='';$d('#dinfo').textContent='Henüz veri yüklenmedi.';return}
-  $d('#dinfo').textContent=`Son yükleme: ${fd(D.at)} · ${D.rows.length} satır${D.file?' · '+D.file:''}`;
-  const lab={code:'Parça kodu sütunu',shelf:'Raf sütunu',name:'Ürün adı sütunu',qty:'Stok sütunu (isteğe bağlı)'};
-  box.innerHTML=Object.keys(lab).map(k=>`<label class="mu">${lab[k]}<select data-k="${k}"><option value="-1">— seçilmedi —</option>${D.headers.map((h,i)=>`<option value="${i}" ${D.map[k]===i?'selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('');
-  box.querySelectorAll('select').forEach(s=>s.onchange=()=>{D.map[s.dataset.k]=+s.value;dput();dres()});
-}
-function dall(){dmap();dres()}
-$d('#dq').oninput=dres;
-$d('#dfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$d('#dmsg').textContent='Okunuyor…';try{setData(await readFile(f),f.name)}catch(err){$d('#dmsg').textContent='Dosya okunamadı. CSV olarak kaydedip tekrar dene.'}e.target.value=''};
-$d('#dpb').onclick=()=>{const t=$d('#dpaste').value;if(!t.trim()){$d('#dmsg').textContent='Önce tabloyu yapıştır.';return}setData(parseText(t),'yapıştırılan tablo');$d('#dpaste').value=''};
-(async()=>{try{ddb=await dopen();D=(await dget())||null}catch(e){$d('#dmsg').textContent='Uyarı: tarayıcı depolaması kullanılamıyor, veri kalıcı olmayacak.'}dall()})();
 function route(){
-  const h=location.hash.slice(1),v=h==='kalite'?'qc':h==='depo'?'depo':'home';
-  document.body.classList.remove('v-home','v-depo','v-qc');document.body.classList.add('v-'+v);window.scrollTo(0,0);
-  if(v==='depo')setTimeout(()=>{const q=$d('#dq');if(q&&window.innerWidth>720)q.focus()},50);
+  const v=location.hash.slice(1)==='kalite'?'qc':'home';
+  document.body.classList.remove('v-home','v-qc');document.body.classList.add('v-'+v);window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
-})();
 </script>
 </body>
 </html>
