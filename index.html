@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kalite Kontrol – Ürün Kayıt</title>
+<meta name="claude:search" content="Kalite kontrol personeli için ürün kayıt aracı. Ürün adı, ana fotoğraf ve bilgi notu kaydedilir; her ürüne kabul edilen ve hatalı parça örnek fotoğrafları eklenir. Sade, iki sütunlu bir liste ve detay ekranı vardır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6a7585;--bd:#dde1e8;--ac:#1d5fd6;--ok:#1f8a4c;--bad:#c93030}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1d232d;--tx:#e8ecf2;--mu:#98a3b3;--bd:#2f3846;--ac:#5b93f0;--ok:#4cc27f;--bad:#f06a6a}}
+:root[data-theme="dark"]{--bg:#14181f;--card:#1d232d;--tx:#e8ecf2;--mu:#98a3b3;--bd:#2f3846;--ac:#5b93f0;--ok:#4cc27f;--bad:#f06a6a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:10px}
+main{padding:18px;max-width:900px;width:100%}
+h1{font-size:17px;margin:0}
+h2{font-size:15px;margin:0 0 8px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:110px;resize:vertical}
+button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer;display:inline-block}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.ok{border-color:var(--ok);color:var(--ok)}.bad{border-color:var(--bad);color:var(--bad)}
+.list{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.item{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.item.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.item img,.ph{width:38px;height:38px;border-radius:6px;object-fit:cover;background:var(--bd);flex:none}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.main-ph{width:200px;height:200px;border:1px dashed var(--bd);border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.s{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+.s img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}
+.s div{padding:6px}
+.tag{font-size:12px;font-weight:600}
+.mu{color:var(--mu);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+#view{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9}
+#view img{max-width:96%;max-height:92%}
+@media(max-width:720px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--bd)}.list{max-height:200px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Kalite Kontrol – Ürünler</h1>
+  <input id="q" placeholder="Ürün ara…">
+  <button class="pri" id="new">+ Yeni ürün</button>
+  <div class="list" id="list"></div>
+  <div class="mu" id="warn"></div>
+</aside>
+<main id="main"></main>
+</div>
+<div id="view"><img alt=""></div>
+<script>
+const $=s=>document.querySelector(s);
+let db=null,items=[],cur=null,timer=null,delArm=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('kk-urun',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function getAll(){return new Promise((res,rej)=>{const r=db.transaction('p').objectStore('p').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(p){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(p)}catch(e){$('#warn').textContent='Kayıt hatası: tarayıcı depolaması dolu olabilir.'}}
+function rm(id){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
+function fit(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=fr.result};fr.readAsDataURL(file)})}
+function save(p){clearTimeout(timer);timer=setTimeout(()=>put(p),250)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderList(){
+  const q=$('#q').value.toLowerCase();
+  const l=items.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));
+  $('#list').innerHTML=l.length?l.map(p=>`<div class="item ${cur&&cur.id===p.id?'on':''}" data-id="${p.id}">${p.photo?`<img src="${p.photo}" alt="">`:'<div class="ph"></div>'}<div><div>${esc(p.name)||'(adsız)'}</div><div class="mu">${esc(p.code)}</div></div></div>`).join(''):'<div class="mu">Henüz ürün yok.</div>';
+  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{cur=items.find(p=>p.id===e.dataset.id);delArm=null;render()});
+}
+function sampleHTML(p,type){
+  const l=p.samples.filter(s=>s.type===type);
+  return l.length?l.map(s=>`<div class="s"><img src="${s.img}" data-z="1" alt=""><div><input data-note="${s.id}" placeholder="Bölge / açıklama" value="${esc(s.note)}"><button data-ds="${s.id}" style="margin-top:6px;width:100%">${delArm===s.id?'Emin misin? Sil':'Sil'}</button></div></div>`).join(''):'<div class="mu">Henüz örnek yok.</div>';
+}
+function render(){
+  renderList();
+  const m=$('#main');
+  if(!cur){m.innerHTML='<div class="empty">Soldan bir ürün seç veya “+ Yeni ürün” ile başla.</div>';return}
+  const p=cur;
+  m.innerHTML=`
+  <div class="card"><div class="row">
+    <div><div class="main-ph" id="mp">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">`:'Ürün fotoğrafı yok'}</div>
+    <label class="btn" style="margin-top:8px;width:200px;text-align:center">Fotoğraf çek / seç<input type="file" accept="image/*" capture="environment" id="pf" hidden></label></div>
+    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+      <label class="mu">Ürün adı<input id="nm" value="${esc(p.name)}" placeholder="Örn: Kapak A12"></label>
+      <label class="mu">Ürün kodu (isteğe bağlı)<input id="cd" value="${esc(p.code)}"></label>
+    </div></div></div>
+  <div class="card"><h2>Ürün bilgisi</h2><textarea id="inf" placeholder="Ölçüler, kontrol noktaları, notlar…">${esc(p.info)}</textarea></div>
+  <div class="card"><h2 style="color:var(--ok)">✓ Kabul edilen örnekler</h2>
+    <label class="btn ok">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="ok" hidden></label>
+    <div class="grid">${sampleHTML(p,'ok')}</div></div>
+  <div class="card"><h2 style="color:var(--bad)">✗ Hatalı örnekler</h2>
+    <label class="btn bad">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="bad" hidden></label>
+    <div class="grid">${sampleHTML(p,'bad')}</div></div>
+  <button class="bad" id="dp">${delArm==='p'?'Emin misin? Ürünü tamamen sil':'Ürünü sil'}</button>`;
+  $('#nm').oninput=e=>{p.name=e.target.value;save(p);renderList()};
+  $('#cd').oninput=e=>{p.code=e.target.value;save(p);renderList()};
+  $('#inf').oninput=e=>{p.info=e.target.value;save(p)};
+  $('#pf').onchange=async e=>{if(e.target.files[0]){p.photo=await fit(e.target.files[0]);put(p);render()}};
+  document.querySelectorAll('[data-add]').forEach(i=>i.onchange=async e=>{for(const f of e.target.files)p.samples.push({id:uid(),type:i.dataset.add,note:'',img:await fit(f)});put(p);render()});
+  document.querySelectorAll('[data-note]').forEach(i=>i.oninput=e=>{p.samples.find(s=>s.id===i.dataset.note).note=e.target.value;save(p)});
+  document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const id=b.dataset.ds;if(delArm===id){p.samples=p.samples.filter(s=>s.id!==id);delArm=null;put(p)}else delArm=id;render()});
+  document.querySelectorAll('[data-z]').forEach(i=>i.onclick=()=>{$('#view img').src=i.src;$('#view').style.display='flex'});
+  $('#dp').onclick=()=>{if(delArm==='p'){rm(p.id);items=items.filter(x=>x.id!==p.id);cur=null;delArm=null}else delArm='p';render()};
+}
+$('#view').onclick=()=>$('#view').style.display='none';
+$('#q').oninput=renderList;
+$('#new').onclick=()=>{const p={id:uid(),name:'',code:'',info:'',photo:'',samples:[]};items.unshift(p);cur=p;put(p);render();setTimeout(()=>$('#nm')&&$('#nm').focus(),50)};
+(async()=>{
+  try{db=await openDB();items=await getAll();items.sort((a,b)=>b.id.localeCompare(a.id))}
+  catch(e){$('#warn').textContent='Uyarı: tarayıcı depolaması kullanılamıyor, kayıtlar kalıcı olmayacak.'}
+  render();
+})();
+</script>
+</body>
+</html>
