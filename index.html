@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kalite Kontrol – Ürün Kayıt</title>
-<meta name="claude:search" content="Kalite kontrol personeli için ürün kayıt aracı. Ürün adı, ana fotoğraf ve bilgi notu kaydedilir; her ürüne kabul edilen ve hatalı parça örnek fotoğrafları eklenir. Sade, iki sütunlu bir liste ve detay ekranı vardır.">
+<meta name="claude:search" content="Kalite kontrol personeli için mobil uyumlu ürün kayıt aracı. Ürün adı, fotoğraf, bilgi notu, üretim onayı veren kişiler ve kabul edilen/hatalı parça örnek fotoğrafları kaydedilir; kayıtlar sonradan düzenlenir ve son düzenleme tarihi görünür.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6a7585;--bd:#dde1e8;--ac:#1d5fd6;--ok:#1f8a4c;--bad:#c93030}
@@ -12,33 +12,50 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
 aside{background:var(--card);border-right:1px solid var(--bd);padding:14px;display:flex;flex-direction:column;gap:10px}
-main{padding:18px;max-width:900px;width:100%}
+main{padding:16px;max-width:900px;width:100%;padding-bottom:90px}
 h1{font-size:17px;margin:0}
 h2{font-size:15px;margin:0 0 8px}
-input,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
-textarea{min-height:110px;resize:vertical}
-button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer;display:inline-block}
+input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;min-height:42px;border-radius:8px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .pri{background:var(--ac);border-color:var(--ac);color:#fff}
 .ok{border-color:var(--ok);color:var(--ok)}.bad{border-color:var(--bad);color:var(--bad)}
 .list{overflow:auto;display:flex;flex-direction:column;gap:6px}
-.item{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.item{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:54px}
 .item.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
-.item img,.ph{width:38px;height:38px;border-radius:6px;object-fit:cover;background:var(--bd);flex:none}
+.item img,.ph{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--bd);flex:none}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
-.main-ph{width:200px;height:200px;border:1px dashed var(--bd);border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;background:var(--bg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.mp{width:200px;height:200px;border:1px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;background:var(--bg);overflow:hidden}
+.mp img{width:100%;height:100%;object-fit:cover}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
 .s{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
 .s img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}
-.s div{padding:6px}
-.tag{font-size:12px;font-weight:600}
+.s>div{padding:6px;display:flex;flex-direction:column;gap:6px}
 .mu{color:var(--mu);font-size:13px}
 .empty{padding:40px;text-align:center;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--bd);background:var(--bg);border-radius:20px;padding:6px 12px;display:inline-flex;gap:8px;align-items:center}
+.chip button{min-height:0;padding:0 6px;border:0;background:none;color:var(--bad);font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.back{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:flex-end;z-index:5}
+.bar button{flex:1;max-width:220px}
+#msg{color:var(--bad);font-size:14px}
 #view{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9}
 #view img{max-width:96%;max-height:92%}
-@media(max-width:720px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--bd)}.list{max-height:200px}}
+@media(max-width:720px){
+ .app{grid-template-columns:1fr}
+ aside{border-right:0}
+ body:not(.det) main{display:none}
+ body.det aside{display:none}
+ .back{display:inline-flex}
+ .mp{width:100%;height:220px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .bar button{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -55,61 +72,88 @@ button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);pa
 <div id="view"><img alt=""></div>
 <script>
 const $=s=>document.querySelector(s);
-let db=null,items=[],cur=null,timer=null,delArm=null;
+let db=null,items=[],cur=null,draft=null,edit=false,isNew=false,det=false,delArm=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fd=t=>t?new Date(t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'—';
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=p=>{p.approvals=p.approvals||[];p.samples=p.samples||[];p.updated=p.updated||null;return p};
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('kk-urun',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function getAll(){return new Promise((res,rej)=>{const r=db.transaction('p').objectStore('p').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function put(p){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(p)}catch(e){$('#warn').textContent='Kayıt hatası: tarayıcı depolaması dolu olabilir.'}}
+function put(p){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(p)}catch(e){$('#warn').textContent='Kayıt hatası: depolama dolu olabilir.'}}
 function rm(id){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
 function fit(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=fr.result};fr.readAsDataURL(file)})}
-function save(p){clearTimeout(timer);timer=setTimeout(()=>put(p),250)}
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderList(){
   const q=$('#q').value.toLowerCase();
   const l=items.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));
-  $('#list').innerHTML=l.length?l.map(p=>`<div class="item ${cur&&cur.id===p.id?'on':''}" data-id="${p.id}">${p.photo?`<img src="${p.photo}" alt="">`:'<div class="ph"></div>'}<div><div>${esc(p.name)||'(adsız)'}</div><div class="mu">${esc(p.code)}</div></div></div>`).join(''):'<div class="mu">Henüz ürün yok.</div>';
-  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{cur=items.find(p=>p.id===e.dataset.id);delArm=null;render()});
+  $('#list').innerHTML=l.length?l.map(p=>`<div class="item ${cur&&cur.id===p.id?'on':''}" data-id="${p.id}">${p.photo?`<img src="${p.photo}" alt="">`:'<div class="ph"></div>'}<div><div>${esc(p.name)||'(adsız)'}</div><div class="mu">${esc(p.code)}${p.code?' · ':''}${fd(p.updated)}</div></div></div>`).join(''):'<div class="mu">Henüz ürün yok.</div>';
+  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{cur=items.find(p=>p.id===e.dataset.id);edit=false;draft=null;isNew=false;delArm=null;det=true;render()});
 }
-function sampleHTML(p,type){
+function chipsHTML(p,ed){return p.approvals.length?`<div class="chips">${p.approvals.map(a=>`<span class="chip"><span>${esc(a.name)} <span class="mu">· ${fd(a.at)}</span></span>${ed?`<button data-da="${a.id}" aria-label="Sil">×</button>`:''}</span>`).join('')}</div>`:'<div class="mu">Henüz onay veren eklenmedi.</div>'}
+function gridHTML(p,type,ed){
   const l=p.samples.filter(s=>s.type===type);
-  return l.length?l.map(s=>`<div class="s"><img src="${s.img}" data-z="1" alt=""><div><input data-note="${s.id}" placeholder="Bölge / açıklama" value="${esc(s.note)}"><button data-ds="${s.id}" style="margin-top:6px;width:100%">${delArm===s.id?'Emin misin? Sil':'Sil'}</button></div></div>`).join(''):'<div class="mu">Henüz örnek yok.</div>';
+  if(!l.length)return '<div class="mu" style="margin-top:8px">Henüz örnek yok.</div>';
+  return `<div class="grid">${l.map(s=>`<div class="s"><img src="${s.img}" data-z="1" alt="">${ed?`<div><label class="btn" style="min-height:36px">Fotoğrafı değiştir<input type="file" accept="image/*" capture="environment" data-rep="${s.id}" hidden></label><input data-note="${s.id}" placeholder="Bölge / açıklama" value="${esc(s.note)}"><button class="bad" data-ds="${s.id}">${delArm===s.id?'Emin misin? Sil':'Sil'}</button></div>`:`<div class="mu">${esc(s.note)||'—'}</div>`}</div>`).join('')}</div>`;
 }
 function render(){
+  document.body.classList.toggle('det',det);
   renderList();
   const m=$('#main');
-  if(!cur){m.innerHTML='<div class="empty">Soldan bir ürün seç veya “+ Yeni ürün” ile başla.</div>';return}
-  const p=cur;
-  m.innerHTML=`
-  <div class="card"><div class="row">
-    <div><div class="main-ph" id="mp">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">`:'Ürün fotoğrafı yok'}</div>
-    <label class="btn" style="margin-top:8px;width:200px;text-align:center">Fotoğraf çek / seç<input type="file" accept="image/*" capture="environment" id="pf" hidden></label></div>
-    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+  if(!cur&&!draft){m.innerHTML='<div class="empty">Soldan bir ürün seç veya “+ Yeni ürün” ile başla.</div>';return}
+  const p=edit?draft:cur;
+  const back='<button class="back" id="bk">← Ürünler</button>';
+  if(!edit){
+    m.innerHTML=`<div class="top">${back}<button class="pri" id="ed" style="margin-left:auto">✎ Düzenle</button></div>
+    <div class="card"><div class="row"><div class="mp">${p.photo?`<img src="${p.photo}" data-z="1" alt="">`:'Fotoğraf yok'}</div>
+      <div style="flex:1;min-width:200px"><h2 style="font-size:20px">${esc(p.name)}</h2><div class="mu">Kod: ${esc(p.code)||'—'}</div><div class="mu" style="margin-top:6px">Son düzenleme: <b>${fd(p.updated)}</b></div></div></div></div>
+    <div class="card"><h2>Üretim onayı verenler</h2>${chipsHTML(p,false)}</div>
+    <div class="card"><h2>Ürün bilgisi</h2><div style="white-space:pre-wrap">${esc(p.info)||'<span class="mu">Bilgi girilmedi.</span>'}</div></div>
+    <div class="card"><h2 style="color:var(--ok)">✓ Kabul edilen örnekler</h2>${gridHTML(p,'ok',false)}</div>
+    <div class="card"><h2 style="color:var(--bad)">✗ Hatalı örnekler</h2>${gridHTML(p,'bad',false)}</div>`;
+    $('#ed').onclick=()=>{draft=structuredClone(cur);edit=true;delArm=null;render()};
+  }else{
+    m.innerHTML=`<div class="top">${back}<b>${isNew?'Yeni ürün':'Ürünü düzenle'}</b></div>
+    <div class="card"><div class="row"><div><div class="mp">${p.photo?`<img src="${p.photo}" alt="">`:'Fotoğraf yok'}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><label class="btn" style="flex:1">Çek / seç<input type="file" accept="image/*" capture="environment" id="pf" hidden></label>${p.photo?'<button class="bad" id="rp">Kaldır</button>':''}</div></div>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px">
       <label class="mu">Ürün adı<input id="nm" value="${esc(p.name)}" placeholder="Örn: Kapak A12"></label>
-      <label class="mu">Ürün kodu (isteğe bağlı)<input id="cd" value="${esc(p.code)}"></label>
-    </div></div></div>
-  <div class="card"><h2>Ürün bilgisi</h2><textarea id="inf" placeholder="Ölçüler, kontrol noktaları, notlar…">${esc(p.info)}</textarea></div>
-  <div class="card"><h2 style="color:var(--ok)">✓ Kabul edilen örnekler</h2>
-    <label class="btn ok">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="ok" hidden></label>
-    <div class="grid">${sampleHTML(p,'ok')}</div></div>
-  <div class="card"><h2 style="color:var(--bad)">✗ Hatalı örnekler</h2>
-    <label class="btn bad">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="bad" hidden></label>
-    <div class="grid">${sampleHTML(p,'bad')}</div></div>
-  <button class="bad" id="dp">${delArm==='p'?'Emin misin? Ürünü tamamen sil':'Ürünü sil'}</button>`;
-  $('#nm').oninput=e=>{p.name=e.target.value;save(p);renderList()};
-  $('#cd').oninput=e=>{p.code=e.target.value;save(p);renderList()};
-  $('#inf').oninput=e=>{p.info=e.target.value;save(p)};
-  $('#pf').onchange=async e=>{if(e.target.files[0]){p.photo=await fit(e.target.files[0]);put(p);render()}};
-  document.querySelectorAll('[data-add]').forEach(i=>i.onchange=async e=>{for(const f of e.target.files)p.samples.push({id:uid(),type:i.dataset.add,note:'',img:await fit(f)});put(p);render()});
-  document.querySelectorAll('[data-note]').forEach(i=>i.oninput=e=>{p.samples.find(s=>s.id===i.dataset.note).note=e.target.value;save(p)});
-  document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const id=b.dataset.ds;if(delArm===id){p.samples=p.samples.filter(s=>s.id!==id);delArm=null;put(p)}else delArm=id;render()});
+      <label class="mu">Ürün kodu (isteğe bağlı)<input id="cd" value="${esc(p.code)}"></label></div></div></div>
+    <div class="card"><h2>Üretim onayı verenler</h2>${chipsHTML(p,true)}
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="an" placeholder="Ad Soyad"><button class="pri" id="aa">Ekle</button></div></div>
+    <div class="card"><h2>Ürün bilgisi</h2><textarea id="inf" placeholder="Ölçüler, kontrol noktaları, notlar…">${esc(p.info)}</textarea></div>
+    <div class="card"><h2 style="color:var(--ok)">✓ Kabul edilen örnekler</h2><label class="btn ok">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="ok" hidden></label>${gridHTML(p,'ok',true)}</div>
+    <div class="card"><h2 style="color:var(--bad)">✗ Hatalı örnekler</h2><label class="btn bad">+ Fotoğraf ekle<input type="file" accept="image/*" capture="environment" multiple data-add="bad" hidden></label>${gridHTML(p,'bad',true)}</div>
+    ${isNew?'':`<button class="bad" id="dp">${delArm==='p'?'Emin misin? Ürünü tamamen sil':'Ürünü sil'}</button>`}
+    <div id="msg"></div>
+    <div class="bar"><button id="cn">Vazgeç</button><button class="pri" id="sv">Kaydet</button></div>`;
+    $('#nm').oninput=e=>{p.name=e.target.value};
+    $('#cd').oninput=e=>{p.code=e.target.value};
+    $('#inf').oninput=e=>{p.info=e.target.value};
+    $('#pf').onchange=async e=>{if(e.target.files[0]){p.photo=await fit(e.target.files[0]);render()}};
+    if($('#rp'))$('#rp').onclick=()=>{p.photo='';render()};
+    const addA=()=>{const v=$('#an').value.trim();if(!v)return;p.approvals.push({id:uid(),name:v,at:Date.now()});render();$('#an').focus()};
+    $('#aa').onclick=addA;$('#an').onkeydown=e=>{if(e.key==='Enter')addA()};
+    document.querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{p.approvals=p.approvals.filter(a=>a.id!==b.dataset.da);render()});
+    document.querySelectorAll('[data-add]').forEach(i=>i.onchange=async e=>{for(const f of e.target.files)p.samples.push({id:uid(),type:i.dataset.add,note:'',img:await fit(f)});render()});
+    document.querySelectorAll('[data-rep]').forEach(i=>i.onchange=async e=>{if(e.target.files[0]){p.samples.find(s=>s.id===i.dataset.rep).img=await fit(e.target.files[0]);render()}});
+    document.querySelectorAll('[data-note]').forEach(i=>i.oninput=e=>{p.samples.find(s=>s.id===i.dataset.note).note=e.target.value});
+    document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const id=b.dataset.ds;if(delArm===id){p.samples=p.samples.filter(s=>s.id!==id);delArm=null}else delArm=id;render()});
+    if($('#dp'))$('#dp').onclick=()=>{if(delArm==='p'){rm(p.id);items=items.filter(x=>x.id!==p.id);cur=null;draft=null;edit=false;det=false;delArm=null}else delArm='p';render()};
+    $('#cn').onclick=()=>{draft=null;edit=false;delArm=null;if(isNew){cur=null;det=false;isNew=false}render()};
+    $('#sv').onclick=()=>{
+      if(!p.name.trim()){$('#msg').textContent='Ürün adı boş olamaz.';$('#nm').focus();return}
+      p.updated=Date.now();
+      if(isNew)items.unshift(p);else items[items.findIndex(x=>x.id===p.id)]=p;
+      put(p);cur=p;draft=null;edit=false;isNew=false;delArm=null;render();window.scrollTo(0,0);
+    };
+  }
+  $('#bk')&&($('#bk').onclick=()=>{if(edit&&isNew){cur=null;draft=null;edit=false;isNew=false}det=false;render()});
   document.querySelectorAll('[data-z]').forEach(i=>i.onclick=()=>{$('#view img').src=i.src;$('#view').style.display='flex'});
-  $('#dp').onclick=()=>{if(delArm==='p'){rm(p.id);items=items.filter(x=>x.id!==p.id);cur=null;delArm=null}else delArm='p';render()};
 }
 $('#view').onclick=()=>$('#view').style.display='none';
 $('#q').oninput=renderList;
-$('#new').onclick=()=>{const p={id:uid(),name:'',code:'',info:'',photo:'',samples:[]};items.unshift(p);cur=p;put(p);render();setTimeout(()=>$('#nm')&&$('#nm').focus(),50)};
+$('#new').onclick=()=>{draft=norm({id:uid(),name:'',code:'',info:'',photo:'',samples:[]});cur=draft;edit=true;isNew=true;det=true;render();setTimeout(()=>$('#nm')&&$('#nm').focus(),50)};
 (async()=>{
-  try{db=await openDB();items=await getAll();items.sort((a,b)=>b.id.localeCompare(a.id))}
+  try{db=await openDB();items=(await getAll()).map(norm);items.sort((a,b)=>(b.updated||0)-(a.updated||0))}
   catch(e){$('#warn').textContent='Uyarı: tarayıcı depolaması kullanılamıyor, kayıtlar kalıcı olmayacak.'}
   render();
 })();
